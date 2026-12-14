@@ -104,8 +104,7 @@ body.bg-alumnos {
 [data-bs-theme="dark"] .bg-light,
 [data-bs-theme="dark"] .card,
 [data-bs-theme="dark"] .card-header,
-[data-bs-theme="dark"] .list-group-item,
-[data-bs-theme="dark"] .menu-card {
+[data-bs-theme="dark"] .list-group-item {
     background-color: #1e1e1e !important;
     color: #e0e0e0 !important;
     border-color: #333333 !important;
@@ -367,25 +366,38 @@ body.bg-alumnos {
     background: #495057;
 }
 
+/* --- PANEL PRINCIPAL (INDEX.HTML - ELEGANTE) --- */
 .panel-principal {
-    background: linear-gradient(145deg, #ffffff, #f1f5f9);
-    color: #1e293b;
-    border: 1px solid rgba(0, 0, 0, 0.05);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05) !important;
-    transition: background 0.3s ease, color 0.3s ease;
+    background: radial-gradient(circle at top center, rgba(13, 110, 253, 0.08) 0%, transparent 65%), linear-gradient(160deg, #ffffff 0%, #f1f5f9 100%);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.08);
+    border-top: 4px solid #0d6efd;
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.06) !important;
+    transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.hero-titulo {
+    letter-spacing: -0.6px;
+    line-height: 1.2;
 }
 
 .buscador-contenedor {
-    background-color: #ffffff;
-    border: 2px solid #e2e8f0 !important;
-    border-radius: 20px !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04) !important;
-    transition: background-color 0.3s ease;
+    background-color: rgba(255, 255, 255, 0.88);
+    border: 1px solid rgba(148, 163, 184, 0.35);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
 .buscador-input-group {
     background-color: #f8fafc;
-    border: 2px solid #cbd5e1 !important;
+    border: 1.5px solid #cbd5e1 !important;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.buscador-input-group:focus-within {
+    border-color: #0d6efd !important;
+    box-shadow: 0 0 0 4px rgba(13, 110, 253, 0.16);
 }
 
 .buscador-input-group input {
@@ -393,130 +405,244 @@ body.bg-alumnos {
 }
 
 .buscador-input-group span i {
-    color: #3b82f6 !important;
+    color: #2563eb !important;
+}
+
+.buscador-dropdown {
+    max-height: 320px;
+    overflow-y: auto;
+    border-radius: 16px;
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 1050;
+    border: 1px solid #dee2e6;
+    background-color: #ffffff;
 }
 
 .texto-saludo {
-    color: #334155 !important;
+    color: #475569 !important;
 }
 
 .badge-fecha {
-    background-color: #f1f5f9 !important;
-    color: #0f172a !important;
+    background-color: rgba(255, 255, 255, 0.85) !important;
+    color: #1e293b !important;
     border: 1px solid #cbd5e1 !important;
+    font-size: 0.9rem;
 }
 
-/* Modo oscuro para el Panel de Búsqueda */
+/* Modo oscuro elegante para el Panel Principal */
 [data-bs-theme="dark"] .panel-principal {
-    background: linear-gradient(145deg, #1e293b, #0f172a) !important;
-    color: #f8f9fa !important;
-    border-color: rgba(255, 255, 255, 0.05);
+    background: radial-gradient(circle at top center, rgba(59, 130, 246, 0.18) 0%, transparent 62%), linear-gradient(160deg, #172033 0%, #0f172a 100%) !important;
+    color: #f8fafc !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    border-top: 4px solid #3b82f6 !important;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45) !important;
 }
 
 [data-bs-theme="dark"] .buscador-contenedor {
-    background-color: #1e293b !important;
-    border-color: rgba(255, 255, 255, 0.1) !important;
+    background-color: rgba(30, 41, 59, 0.72) !important;
+    border: 1px solid rgba(148, 163, 184, 0.16) !important;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
 }
 
 [data-bs-theme="dark"] .buscador-input-group {
-    background-color: #0f172a !important;
-    border-color: rgba(255, 255, 255, 0.15) !important;
+    background-color: rgba(15, 23, 42, 0.85) !important;
+    border: 1.5px solid rgba(148, 163, 184, 0.22) !important;
+}
+
+[data-bs-theme="dark"] .buscador-input-group:focus-within {
+    border-color: #3b82f6 !important;
+    box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.22);
+}
+
+[data-bs-theme="dark"] .buscador-input-group .form-control,
+[data-bs-theme="dark"] .buscador-input-group .input-group-text {
+    background-color: transparent !important;
+    border: 0 !important;
 }
 
 [data-bs-theme="dark"] .buscador-input-group input {
     color: #ffffff !important;
 }
 
+[data-bs-theme="dark"] .buscador-input-group span i {
+    color: #60a5fa !important;
+}
+
+[data-bs-theme="dark"] .buscador-dropdown {
+    background-color: #1e293b !important;
+    border: 1px solid rgba(148, 163, 184, 0.2) !important;
+}
+
 [data-bs-theme="dark"] .texto-saludo {
-    color: #f8f9fa !important;
+    color: #cbd5e1 !important;
 }
 
 [data-bs-theme="dark"] .badge-fecha {
-    background-color: rgba(255, 255, 255, 0.1) !important;
-    color: #ffffff !important;
-    border-color: rgba(255, 255, 255, 0.2) !important;
+    background-color: rgba(30, 41, 59, 0.75) !important;
+    color: #e2e8f0 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
 }
 
+/* --- TARJETAS DE MÓDULOS (COLORIDAS Y ELEGANTES) --- */
 .menu-card {
-    border-radius: 24px !important;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1) !important;
-    transition: transform 0.3s ease, box-shadow 0.3s ease, border 0.3s ease;
-    border: 2px solid transparent !important;
+    border-radius: 22px !important;
+    border: 1px solid rgba(255, 255, 255, 0.18) !important;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.menu-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at top right, rgba(255, 255, 255, 0.22), transparent 58%);
+    pointer-events: none;
 }
 
 .menu-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2) !important;
-    border-color: rgba(255, 255, 255, 0.4) !important;
+    transform: translateY(-7px);
+    border-color: rgba(255, 255, 255, 0.45) !important;
 }
 
-.icon-circle {
-    background-color: rgba(255, 255, 255, 0.25) !important;
+.menu-card .icon-circle {
+    width: 72px;
+    height: 72px;
+    background-color: rgba(255, 255, 255, 0.2) !important;
+    border: 1px solid rgba(255, 255, 255, 0.32);
     backdrop-filter: blur(8px);
-    box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+    transition: transform 0.28s ease, background-color 0.28s ease;
 }
 
-.btn-tarjeta-profesores {
-    background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%) !important;
+.menu-card:hover .icon-circle {
+    transform: scale(1.08);
+    background-color: rgba(255, 255, 255, 0.28) !important;
 }
 
-.btn-tarjeta-personal {
-    background: linear-gradient(135deg, #059669 0%, #10b981 100%) !important;
+.menu-card .badge {
+    font-size: 0.92rem;
+    backdrop-filter: blur(6px);
+    transition: background-color 0.25s ease;
 }
 
-.btn-tarjeta-alumnos {
-    background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%) !important;
+.menu-card .card-arrow {
+    transition: transform 0.25s ease;
 }
 
-.btn-tarjeta-inventario {
-    background: linear-gradient(135deg, #0891b2 0%, #06b6d4 100%) !important;
+.menu-card:hover .card-arrow {
+    transform: translateX(4px);
 }
 
+/* Profesores */
+.btn-tarjeta-profesores,
+[data-bs-theme="dark"] .btn-tarjeta-profesores {
+    background: linear-gradient(145deg, #1d4ed8 0%, #2563eb 52%, #3b82f6 100%) !important;
+}
+
+.btn-tarjeta-profesores:hover {
+    box-shadow: 0 16px 34px rgba(37, 99, 235, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Personal */
+.btn-tarjeta-personal,
+[data-bs-theme="dark"] .btn-tarjeta-personal {
+    background: linear-gradient(145deg, #047857 0%, #059669 52%, #10b981 100%) !important;
+}
+
+.btn-tarjeta-personal:hover {
+    box-shadow: 0 16px 34px rgba(16, 185, 129, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Alumnos */
+.btn-tarjeta-alumnos,
+[data-bs-theme="dark"] .btn-tarjeta-alumnos {
+    background: linear-gradient(145deg, #d97706 0%, #f59e0b 52%, #fbbf24 100%) !important;
+}
+
+.btn-tarjeta-alumnos:hover {
+    box-shadow: 0 16px 34px rgba(245, 158, 11, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.4) !important;
+}
+
+/* Inventario */
+.btn-tarjeta-inventario,
+[data-bs-theme="dark"] .btn-tarjeta-inventario {
+    background: linear-gradient(145deg, #0e7490 0%, #0891b2 52%, #06b6d4 100%) !important;
+}
+
+.btn-tarjeta-inventario:hover {
+    box-shadow: 0 16px 34px rgba(6, 182, 212, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+
+/* Tipografía y contrastes de tarjetas */
 .btn-tarjeta-profesores .icon-circle i,
-.btn-tarjeta-personal .icon-circle i {
-    color: #ffffff !important;
-}
-
-.btn-tarjeta-alumnos .icon-circle i,
-.btn-tarjeta-inventario .icon-circle i {
-    color: #000000 !important;
-}
-
-.btn-tarjeta-alumnos h4,
-.btn-tarjeta-alumnos p,
-.btn-tarjeta-inventario h4,
-.btn-tarjeta-inventario p {
-    color: #000000 !important;
-    text-shadow: none !important;
-}
-
+.btn-tarjeta-personal .icon-circle i,
+.btn-tarjeta-inventario .icon-circle i,
 .btn-tarjeta-profesores h4,
 .btn-tarjeta-profesores p,
 .btn-tarjeta-personal h4,
-.btn-tarjeta-personal p {
+.btn-tarjeta-personal p,
+.btn-tarjeta-inventario h4,
+.btn-tarjeta-inventario p {
     color: #ffffff !important;
 }
 
 .btn-tarjeta-profesores .badge,
-.btn-tarjeta-personal .badge {
-    background-color: rgba(255, 255, 255, 0.25) !important;
+.btn-tarjeta-personal .badge,
+.btn-tarjeta-inventario .badge {
+    background-color: rgba(255, 255, 255, 0.2) !important;
     color: #ffffff !important;
-    border: 1px solid rgba(255, 255, 255, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.28);
 }
 
-.btn-tarjeta-alumnos .badge,
-.btn-tarjeta-inventario .badge {
-    background-color: rgba(0, 0, 0, 0.1) !important;
-    color: #000000 !important;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+.btn-tarjeta-alumnos .icon-circle {
+    background-color: rgba(255, 255, 255, 0.32) !important;
+    border-color: rgba(255, 255, 255, 0.45);
+}
+
+.btn-tarjeta-alumnos .icon-circle i,
+.btn-tarjeta-alumnos h4,
+.btn-tarjeta-alumnos p {
+    color: #1c1917 !important;
+    text-shadow: none !important;
+}
+
+.btn-tarjeta-alumnos .badge {
+    background-color: rgba(28, 25, 23, 0.12) !important;
+    color: #1c1917 !important;
+    border: 1px solid rgba(28, 25, 23, 0.14);
     font-weight: 700 !important;
 }
 
-[data-bs-theme="dark"] .btn-tarjeta-profesores,
-[data-bs-theme="dark"] .btn-tarjeta-personal,
-[data-bs-theme="dark"] .btn-tarjeta-alumnos,
-[data-bs-theme="dark"] .btn-tarjeta-inventario {
-    color: inherit;
+/* Botón Administración */
+.btn-boveda {
+    background-color: #ffffff;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+}
+
+.btn-boveda:hover {
+    background-color: #f1f5f9;
+    color: #0f172a;
+    border-color: #94a3b8;
+}
+
+[data-bs-theme="dark"] .btn-boveda {
+    background-color: rgba(30, 41, 59, 0.65) !important;
+    color: #cbd5e1 !important;
+    border: 1px solid rgba(148, 163, 184, 0.22) !important;
+    backdrop-filter: blur(8px);
+}
+
+[data-bs-theme="dark"] .btn-boveda:hover {
+    background-color: rgba(51, 65, 85, 0.85) !important;
+    color: #ffffff !important;
+    border-color: rgba(148, 163, 184, 0.4) !important;
 }
 
 .hover-lift {
@@ -528,8 +654,6 @@ body.bg-alumnos {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
 }
 
-
-
 .card-persona {
     background: rgba(255, 255, 255, 0.9) !important;
     backdrop-filter: blur(12px);
@@ -538,12 +662,10 @@ body.bg-alumnos {
 }
 
 [data-bs-theme="dark"] .card-persona {
-    /* Fondo oscuro sólido para mejorar el contraste */
     background: #1e293b !important;
     border: 1px solid rgba(255, 255, 255, 0.08) !important;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2) !important;
 }
-
 
 .avatar-glow {
     box-shadow: 0 0 15px currentColor;
@@ -553,7 +675,6 @@ body.bg-alumnos {
 .card-persona:hover .avatar-glow {
     transform: scale(1.05) rotate(-5deg);
 }
-
 
 .status-dot {
     width: 10px;
@@ -576,7 +697,6 @@ body.bg-alumnos {
     color: #ffffff !important;
     transform: scale(1.08);
 }
-
 
 .btn-soft-edit {
     background-color: rgba(108, 117, 125, 0.1) !important;
@@ -604,7 +724,6 @@ body.bg-alumnos {
     filter: brightness(1.1);
 }
 
-
 .swal2-actions .swal2-confirm {
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15) !important;
 }
@@ -622,10 +741,11 @@ body.bg-alumnos {
 .dashboard-grid {
     display: flex;
     flex-direction: column;
+    align-items: start;
     gap: 1.5rem;
 }
 
-
+/* Orden forzado en celulares */
 .grid-registro {
     order: 1;
 }
@@ -638,12 +758,18 @@ body.bg-alumnos {
     order: 3;
 }
 
+.grid-historial,
+.grid-historial>.card {
+    height: auto !important;
+}
 
+/* Orden en Pantallas Grandes (PC/Tablets grandes) */
 @media (min-width: 992px) {
     .dashboard-grid {
         display: grid;
-        grid-template-columns: 38% 62%;
-        grid-template-rows: max-content max-content auto;
+        grid-template-columns: 35% 63%;
+        justify-content: space-between;
+        align-items: start !important;
         gap: 1.5rem;
     }
 
@@ -651,19 +777,18 @@ body.bg-alumnos {
         grid-column: 1;
         grid-row: 1;
         order: unset;
-        margin-bottom: 0;
+        margin-bottom: 1.5rem;
     }
 
     .grid-pagos {
         grid-column: 1;
         grid-row: 2;
         order: unset;
-        margin-top: 0;
     }
 
     .grid-historial {
         grid-column: 2;
-        grid-row: 1 / span 3;
+        grid-row: 1 / span 2;
         order: unset;
     }
 }
@@ -745,11 +870,254 @@ body.bg-alumnos {
         width: 34px !important;
         height: 34px !important;
     }
+
+    .menu-card .icon-circle {
+        width: 60px;
+        height: 60px;
+    }
+
+    .menu-card .icon-circle i {
+        font-size: 1.65rem !important;
+    }
 }
 
 /* Pantallas muy angostas: se oculta el ícono del escudo */
 @media (max-width: 389.98px) {
     #main-navbar .nav-avatar {
         display: none !important;
+    }
+}
+
+/* --- TABLA DE CONSUMOS COMO TARJETAS EN CELULAR --- */
+@media (max-width: 767.98px) {
+    .tabla-consumos-responsive {
+        min-width: 100% !important;
+    }
+
+    .tabla-consumos-responsive thead {
+        display: none;
+    }
+
+    .tabla-consumos-responsive tbody,
+    .tabla-consumos-responsive tfoot {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-consumos-responsive tr.fila-grupo-semana,
+    .tabla-consumos-responsive tr.fila-sub-semana,
+    .tabla-consumos-responsive tr.fila-vacia {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-consumos-responsive tr.fila-grupo-semana td,
+    .tabla-consumos-responsive tr.fila-sub-semana td,
+    .tabla-consumos-responsive tr.fila-vacia td {
+        display: block;
+        width: 100%;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 6px 10px;
+        padding: 12px 14px;
+        border-bottom: 1px solid var(--bs-border-color);
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td {
+        display: block;
+        padding: 0 !important;
+        border: 0 !important;
+        width: auto !important;
+        text-align: left !important;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td.td-fecha {
+        grid-column: 1 / 2;
+        font-size: 0.82rem !important;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td.td-monto {
+        grid-column: 2 / 3;
+        grid-row: 1 / 2;
+        text-align: right !important;
+        font-size: 1.05rem !important;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td.td-producto {
+        grid-column: 1 / -1;
+        font-size: 0.98rem !important;
+        padding-top: 2px !important;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td.td-acciones {
+        grid-column: 1 / -1;
+        padding-top: 6px !important;
+    }
+
+    .tabla-consumos-responsive tr.fila-consumo-item td.td-acciones>div {
+        justify-content: flex-end !important;
+        margin-right: 0 !important;
+    }
+
+    .tabla-consumos-responsive tfoot tr {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 14px 16px;
+    }
+
+    .tabla-consumos-responsive tfoot td {
+        display: block;
+        padding: 0 !important;
+        border: 0 !important;
+    }
+
+    .tabla-consumos-responsive tfoot td:last-child {
+        display: none;
+    }
+}
+
+/* --- MODAL EDITAR PRODUCTOS (RESPONSIVO PC Y CELULAR) --- */
+.modal-editar-productos {
+    padding: 1.25rem 1rem !important;
+    max-width: calc(100vw - 1.25rem) !important;
+}
+
+.modal-editar-title {
+    width: 100%;
+    padding: 0 0.25rem 0.5rem 0.25rem !important;
+    margin: 0 !important;
+}
+
+.modal-editar-html {
+    margin: 0.5rem 0 0 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+}
+
+.swal-lista-editar-prod {
+    max-height: 52vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    border-radius: 12px;
+    border: 1px solid var(--bs-border-color);
+    background-color: var(--bs-body-bg);
+}
+
+[data-bs-theme="dark"] .swal-lista-editar-prod {
+    background-color: #16181a !important;
+    border-color: #333333 !important;
+}
+
+.swal-edit-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.65rem;
+    padding: 0.65rem 0.85rem;
+    border-bottom: 1px solid var(--bs-border-color);
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.swal-edit-item:last-child {
+    border-bottom: 0;
+}
+
+.swal-edit-item:hover {
+    background-color: rgba(13, 110, 253, 0.12) !important;
+}
+
+.swal-edit-item:hover .swal-edit-icon {
+    color: #0d6efd !important;
+}
+
+.swal-edit-info {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+.swal-edit-emoji {
+    font-size: 1.25rem;
+    line-height: 1;
+    flex-shrink: 0;
+}
+
+.swal-edit-textos {
+    min-width: 0;
+    flex: 1 1 auto;
+    text-align: left;
+}
+
+.swal-edit-nombre {
+    font-weight: 600;
+    font-size: 0.94rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.swal-edit-cat {
+    font-size: 0.74rem;
+    color: var(--bs-secondary-color);
+}
+
+.swal-edit-right {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    flex-shrink: 0;
+}
+
+.swal-edit-precio {
+    font-weight: 700;
+    font-size: 0.92rem;
+    color: #0d6efd;
+    white-space: nowrap !important;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-bs-theme="dark"] .swal-edit-precio {
+    color: #60a5fa;
+}
+
+.swal-edit-icon {
+    font-size: 0.85rem;
+    color: var(--bs-secondary-color);
+    flex-shrink: 0;
+}
+
+@media (max-width: 575.98px) {
+    .modal-editar-productos {
+        padding: 1rem 0.75rem !important;
+    }
+
+    .swal-lista-editar-prod {
+        max-height: 48vh;
+    }
+
+    .swal-edit-item {
+        padding: 0.6rem 0.7rem;
+        gap: 0.5rem;
+    }
+
+    .swal-edit-nombre {
+        font-size: 0.88rem;
+    }
+
+    .swal-edit-precio {
+        font-size: 0.86rem;
+    }
+
+    .swal-edit-icon {
+        display: none;
     }
 }

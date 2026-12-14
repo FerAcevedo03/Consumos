@@ -36,7 +36,7 @@ document.addEventListener("DOMContentLoaded", () => {
             icono = "bi-sun-fill text-warning";
         }
 
-        saludoUsuarioEl.innerHTML = `<i class="bi ${icono} me-2"></i>${saludo}, Bienvenido(a) de vuelta.`;
+        saludoUsuarioEl.innerHTML = `<i class="bi ${icono} me-2"></i>${saludo} Bienvenido(a) de vuelta.`;
     }
 
     function escucharColeccion(col, elemento, formatoFn) {
@@ -48,10 +48,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    escucharColeccion("profesores", document.getElementById("count-profesores"), (n) => `<i class="bi bi-graph-up-arrow me-1"></i> Hay ${n} profesores registrados`);
-    escucharColeccion("administrativos", document.getElementById("count-administrativos"), (n) => `<i class="bi bi-graph-up-arrow me-1"></i> Hay ${n} de personal registrado`);
-    escucharColeccion("alumnos", document.getElementById("count-alumnos"), (n) => `<i class="bi bi-graph-up-arrow me-1"></i> Hay ${n} alumnos registrados`);
-    escucharColeccion("productos", document.getElementById("count-productos"), (n) => `<i class="bi bi-graph-up-arrow me-1"></i> Hay ${n} productos en catálogo`);
+    escucharColeccion("profesores", document.getElementById("count-profesores"), (n) => `<span>${n} ${n === 1 ? 'profesor' : 'profesores'}</span><i class="bi bi-arrow-right-short fs-5 card-arrow"></i>`);
+    escucharColeccion("administrativos", document.getElementById("count-administrativos"), (n) => `<span>${n} de personal</span><i class="bi bi-arrow-right-short fs-5 card-arrow"></i>`);
+    escucharColeccion("alumnos", document.getElementById("count-alumnos"), (n) => `<span>${n} ${n === 1 ? 'alumno' : 'alumnos'}</span><i class="bi bi-arrow-right-short fs-5 card-arrow"></i>`);
+    escucharColeccion("productos", document.getElementById("count-productos"), (n) => `<span>${n} ${n === 1 ? 'producto' : 'productos'}</span><i class="bi bi-arrow-right-short fs-5 card-arrow"></i>`);
 
     const buscadorGlobal = document.getElementById("buscadorGlobal");
     const listaResultadosGlobal = document.getElementById("listaResultadosGlobal");
@@ -87,12 +87,12 @@ document.addEventListener("DOMContentLoaded", () => {
                 listaResultadosGlobal.style.display = "block";
                 f.forEach(p => {
                     const li = document.createElement("li");
-                    li.innerHTML = `<a class="dropdown-item d-flex align-items-center py-2" href="consumo.html?nombre=${encodeURIComponent(p.nombre)}&rol=${p.rol}"><i class="bi ${p.icon} ${p.color} me-3 fs-5"></i><div><p class="mb-0 fw-bold text-white">${p.nombre}</p><small class="text-white-50 text-uppercase">${p.rol}</small></div></a>`;
+                    li.innerHTML = `<a class="dropdown-item rounded-3 d-flex align-items-center py-2 px-3" href="consumo.html?nombre=${encodeURIComponent(p.nombre)}&rol=${p.rol}"><i class="bi ${p.icon} ${p.color} me-3 fs-5"></i><div><p class="mb-0 fw-bold text-body-emphasis">${p.nombre}</p><small class="text-muted text-uppercase" style="font-size: 0.72rem;">${p.rol}</small></div></a>`;
                     listaResultadosGlobal.appendChild(li);
                 });
             } else {
                 listaResultadosGlobal.style.display = "block";
-                listaResultadosGlobal.innerHTML = '<li class="px-3 py-3 text-white-50 small text-center"><i class="bi bi-search d-block fs-3 mb-2"></i>No se encontró a nadie con ese nombre</li>';
+                listaResultadosGlobal.innerHTML = '<li class="px-3 py-3 text-muted small text-center"><i class="bi bi-search d-block fs-3 mb-2 opacity-50"></i>No se encontró a nadie con ese nombre</li>';
             }
         });
     }

@@ -13,6 +13,21 @@ let firebaseConfig = {
 let app = initializeApp(firebaseConfig);
 let db = getFirestore(app);
 
+const MESES_CORTOS = ["Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"];
+
+const CATEGORIAS_CATALOGO = [
+    { id: "todas", label: "Todas", emoji: "📋" },
+    { id: "comida", label: "Comida", emoji: "🍛" },
+    { id: "bebida", label: "Bebidas", emoji: "🥤" },
+    { id: "pan", label: "Pan", emoji: "🥖" },
+    { id: "galleta", label: "Galletas", emoji: "🍪" },
+    { id: "keke", label: "Kekes", emoji: "🧁" },
+    { id: "postre", label: "Postres", emoji: "🍮" },
+    { id: "dulce", label: "Dulces", emoji: "🍬" },
+    { id: "snack", label: "Snacks", emoji: "🍟" },
+    { id: "utiles", label: "Útiles", emoji: "✏️" },
+    { id: "otro", label: "Otro", emoji: "📦" }
+];
 
 function obtenerDatosSemana(fechaString) {
     let f = new Date(fechaString + 'T00:00:00');
@@ -66,18 +81,44 @@ let iconosVisuales = {
     "postre": "🍮", "dulce": "🍬", "snack": "🍟", "utiles": "✏️", "otro": "📦"
 };
 
+function obtenerCategoriaProducto(catReal, nombreProd = "") {
+    let c = catReal ? catReal.toLowerCase().trim() : '';
+    if (iconosVisuales[c]) return c;
+
+    let n = (nombreProd || "").toLowerCase();
+    if (n.includes('arroz') || n.includes('pollo') || n.includes('tallarin') || n.includes('aji') || n.includes('chaufa') || n.includes('lomo') || n.includes('combinado') || n.includes('salchipollo')) return 'comida';
+    if (n.includes('agua') || n.includes('jugo') || n.includes('frugos') || n.includes('sporade') || n.includes('gatorade') || n.includes('chicha') || n.includes('gaseosa') || n.includes('san luis') || n.includes('sanluis') || n.includes('cielo') || n.includes('freetea')) return 'bebida';
+    if (n.includes('pan') || n.includes('empanada') || n.includes('sandwich')) return 'pan';
+    if (n.includes('galleta') || n.includes('morochas') || n.includes('picaras') || n.includes('casino') || n.includes('oreo')) return 'galleta';
+    if (n.includes('keke') || n.includes('queque')) return 'keke';
+    if (n.includes('gelatina') || n.includes('flan') || n.includes('mazamorra') || n.includes('marciano')) return 'postre';
+    if (n.includes('chupetin') || n.includes('caramelo') || n.includes('sublime') || n.includes('chocolate') || n.includes('acuña') || n.includes('cañonazo')) return 'dulce';
+    if (n.includes('papas') || n.includes('piqueo') || n.includes('chizito') || n.includes('doritos') || n.includes('tuyo') || n.includes('full cherry')) return 'snack';
+    if (n.includes('lapiz') || n.includes('lápiz') || n.includes('borrador') || n.includes('lapicero') || n.includes('cuaderno')) return 'utiles';
+    return 'otro';
+}
+
 function obtenerVisual(catReal, nombreProd) {
-    let c = catReal ? catReal.toLowerCase() : 'otro';
-    if (!iconosVisuales[c]) {
-        c = 'otro';
-        let n = nombreProd.toLowerCase();
-        if (n.includes('arroz') || n.includes('pollo') || n.includes('tallarin') || n.includes('aji')) c = 'comida';
-        else if (n.includes('agua') || n.includes('jugo') || n.includes('frugos')) c = 'bebida';
-        else if (n.includes('pan') || n.includes('empanada')) c = 'pan';
-        else if (n.includes('galleta') || n.includes('morochas') || n.includes('picaras')) c = 'galleta';
-        else if (n.includes('chupetin') || n.includes('caramelo') || n.includes('sublime')) c = 'dulce';
-    }
-    return { emoji: iconosVisuales[c] || "📦" };
+    let cat = obtenerCategoriaProducto(catReal, nombreProd);
+    let meta = CATEGORIAS_CATALOGO.find(item => item.id === cat);
+    return {
+        emoji: iconosVisuales[cat] || "📦",
+        categoria: cat,
+        label: meta ? meta.label : "Otro"
+    };
+}
+
+function limpiarNombreArchivo(texto) {
+    return texto.replace(/[\\/:*?"<>|]/g, "").replace(/\s+/g, " ").trim();
+}
+
+function escaparHtml(str = "") {
+    return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -117,10 +158,10 @@ document.addEventListener("DOMContentLoaded", () => {
         let btn = document.getElementById("btnTipoCuenta");
         let t = TIPOS_CUENTA[tipoCuentaActiva] || TIPOS_CUENTA.semanal;
         if (btn) {
-            btn.innerHTML = `<i class="bi ${t.icono}"></i> <span id="txtTipoCuenta" class="d-none d-sm-inline ms-1">${t.label}</span>`;
+            btn.innerHTML = `<i class="bi ${t.icono}"></i> <span id="txtTipoCuenta" class="ms-1">${t.label}</span>`;
             btn.style.backgroundColor = t.color;
             btn.style.borderColor = t.color;
-            btn.className = "btn text-white fw-bold shadow-sm px-3 rounded-pill d-flex align-items-center gap-1 hover-lift";
+            btn.className = "btn btn-sm text-white fw-bold shadow-sm px-3 py-2 rounded-pill d-flex align-items-center gap-1 hover-lift";
         }
     }
 
@@ -434,7 +475,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // --- LISTA COMPLETA PARA EDITAR PRODUCTOS ---
+    // --- LISTA COMPLETA PARA EDITAR PRODUCTOS (COMPACTA Y RESPONSIVA PARA CELULAR Y PC) ---
     let btnEditarListaProductos = document.getElementById("btnEditarListaProductos");
     if (btnEditarListaProductos) {
         btnEditarListaProductos.addEventListener("click", async () => {
@@ -443,32 +484,140 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            // Ordenamos alfabéticamente para que sea fácil buscar
-            let prodsHTML = productosDB.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(p => {
-                let vis = obtenerVisual(p.categoria, p.nombre);
-                return `
-                    <div class="d-flex justify-content-between align-items-center p-3 border-bottom hover-bg-light" style="cursor: pointer;" onclick="window.ejecutarEdicionBase('${p.id}', '${p.nombre.replace(/'/g, "\\'")}', ${p.precio}, '${p.categoria || 'otro'}')">
-                        <div class="d-flex align-items-center">
-                            <span class="fs-4 me-3">${vis.emoji}</span>
-                            <span class="fw-bold text-dark text-start">${p.nombre}</span>
-                        </div>
-                        <span class="badge bg-primary rounded-pill px-3 py-2">S/ ${p.precio.toFixed(2)}</span>
-                    </div>
-                `;
-            }).join('');
+            let ordenados = [...productosDB].sort((a, b) => (a.nombre || "").localeCompare(b.nombre || ""));
+            let conteoCats = {};
+            ordenados.forEach(p => {
+                let c = obtenerCategoriaProducto(p.categoria, p.nombre);
+                conteoCats[c] = (conteoCats[c] || 0) + 1;
+            });
+
+            let opcionesSelect = CATEGORIAS_CATALOGO
+                .filter(cat => cat.id === "todas" || conteoCats[cat.id] > 0)
+                .map(cat => {
+                    let total = cat.id === "todas" ? ordenados.length : (conteoCats[cat.id] || 0);
+                    let texto = cat.id === "todas" ? `Todas (${total})` : `${cat.emoji} ${cat.label} (${total})`;
+                    return `<option value="${cat.id}">${texto}</option>`;
+                }).join("");
 
             Swal.fire({
-                title: '<h4 class="fw-bold mb-0">Editar Productos</h4>',
+                title: `
+                    <div class="d-flex align-items-center justify-content-between gap-2 w-100">
+                        <span class="fw-bold fs-5 d-flex align-items-center gap-2 text-truncate">
+                            <i class="bi bi-pencil-square text-primary flex-shrink-0"></i>
+                            <span class="text-truncate">Editar Productos</span>
+                        </span>
+                        <span id="swal-contador-editar-prod" class="badge bg-secondary-subtle text-body-emphasis rounded-pill fw-semibold flex-shrink-0" style="font-size: 0.75rem;">
+                            ${ordenados.length}/${ordenados.length}
+                        </span>
+                    </div>`,
                 html: `
-                    <p class="text-muted small mb-3">Selecciona el producto que deseas modificar:</p>
-                    <div class="text-start border rounded-3 shadow-sm overflow-auto" style="max-height: 400px; background-color: var(--bs-body-bg);">
-                        ${prodsHTML}
+                    <div class="row g-2 mb-3">
+                        <div class="col-12 col-sm-7">
+                            <div class="input-group flex-nowrap">
+                                <span class="input-group-text border-end-0 text-muted px-2">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" id="swal-buscar-editar-prod"
+                                    class="form-control border-start-0 shadow-none fw-semibold min-w-0"
+                                    placeholder="Buscar producto..." autocomplete="off">
+                                <button type="button" id="swal-limpiar-buscar-prod" class="btn btn-outline-secondary border-start-0 px-2 d-none" title="Limpiar">
+                                    <i class="bi bi-x-lg"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-12 col-sm-5">
+                            <select id="swal-cat-select-prod" class="form-select fw-semibold">
+                                ${opcionesSelect}
+                            </select>
+                        </div>
                     </div>
+
+                    <div id="swal-lista-editar-prod" class="swal-lista-editar-prod text-start"></div>
                 `,
+                width: 540,
                 showConfirmButton: false,
                 showCancelButton: true,
                 cancelButtonText: 'Cerrar',
-                customClass: { popup: 'rounded-4 py-4', cancelButton: 'btn btn-secondary btn-lg rounded-pill px-5 fw-bold border-0 text-white mt-3' }
+                customClass: {
+                    popup: 'rounded-4 modal-editar-productos',
+                    title: 'modal-editar-title',
+                    htmlContainer: 'modal-editar-html',
+                    cancelButton: 'btn btn-secondary rounded-pill px-5 py-2 fw-bold border-0 text-white mt-2'
+                },
+                didOpen: () => {
+                    let inputBuscar = document.getElementById("swal-buscar-editar-prod");
+                    let btnLimpiar = document.getElementById("swal-limpiar-buscar-prod");
+                    let selectCat = document.getElementById("swal-cat-select-prod");
+                    let listaEl = document.getElementById("swal-lista-editar-prod");
+                    let contadorEl = document.getElementById("swal-contador-editar-prod");
+
+                    const renderizarListaModal = () => {
+                        let q = (inputBuscar.value || "").toLowerCase().trim();
+                        let categoriaActiva = selectCat.value;
+                        btnLimpiar.classList.toggle("d-none", q.length === 0);
+
+                        let filtrados = ordenados.filter(p => {
+                            let catProd = obtenerCategoriaProducto(p.categoria, p.nombre);
+                            let okCat = categoriaActiva === "todas" || catProd === categoriaActiva;
+                            let okTexto = !q || (p.nombre || "").toLowerCase().includes(q);
+                            return okCat && okTexto;
+                        });
+
+                        if (contadorEl) contadorEl.textContent = `${filtrados.length}/${ordenados.length}`;
+
+                        if (filtrados.length === 0) {
+                            listaEl.innerHTML = `
+                                <div class="text-center py-4 px-3 text-muted">
+                                    <i class="bi bi-search fs-2 d-block mb-2 opacity-50"></i>
+                                    <div class="fw-semibold">No se encontraron productos</div>
+                                    <small>Prueba con otro nombre o cambia de categoría.</small>
+                                </div>`;
+                            return;
+                        }
+
+                        listaEl.innerHTML = filtrados.map(p => {
+                            let vis = obtenerVisual(p.categoria, p.nombre);
+                            return `
+                                <div class="swal-edit-item" data-prod-id="${escaparHtml(p.id)}">
+                                    <div class="swal-edit-info">
+                                        <span class="swal-edit-emoji">${vis.emoji}</span>
+                                        <div class="swal-edit-textos">
+                                            <div class="swal-edit-nombre">${escaparHtml(p.nombre)}</div>
+                                            <div class="swal-edit-cat">${escaparHtml(vis.label)}</div>
+                                        </div>
+                                    </div>
+                                    <div class="swal-edit-right">
+                                        <span class="swal-edit-precio">S/ ${parseFloat(p.precio || 0).toFixed(2)}</span>
+                                        <i class="bi bi-pencil swal-edit-icon"></i>
+                                    </div>
+                                </div>`;
+                        }).join("");
+                    };
+
+                    inputBuscar.addEventListener("input", renderizarListaModal);
+                    selectCat.addEventListener("change", renderizarListaModal);
+                    btnLimpiar.addEventListener("click", () => {
+                        inputBuscar.value = "";
+                        renderizarListaModal();
+                        inputBuscar.focus();
+                    });
+
+                    listaEl.addEventListener("click", (e) => {
+                        let fila = e.target.closest(".swal-edit-item");
+                        if (!fila) return;
+                        let idProd = fila.getAttribute("data-prod-id");
+                        let prod = ordenados.find(p => p.id === idProd);
+                        if (prod) {
+                            let catAct = obtenerCategoriaProducto(prod.categoria, prod.nombre);
+                            window.ejecutarEdicionBase(prod.id, prod.nombre, parseFloat(prod.precio || 0), catAct);
+                        }
+                    });
+
+                    renderizarListaModal();
+                    if (window.innerWidth >= 768) {
+                        setTimeout(() => inputBuscar.focus(), 100);
+                    }
+                }
             });
         });
     }
@@ -477,11 +626,11 @@ document.addEventListener("DOMContentLoaded", () => {
         Swal.close();
         setTimeout(async () => {
             const { value: editValues } = await Swal.fire({
-                title: `<h4 class="fw-bold mb-0">Editar: ${nombreAct}</h4>`,
+                title: `<h4 class="fw-bold mb-0">Editar: ${escaparHtml(nombreAct)}</h4>`,
                 html: `
                     <div class="mt-4 text-start">
                         <label class="form-label fw-bold small text-muted">Nombre del Producto</label>
-                        <input id="swal-edit-nombre-base" class="form-control form-control-lg fw-bold" value="${nombreAct}" autocomplete="off">
+                        <input id="swal-edit-nombre-base" class="form-control form-control-lg fw-bold" value="${escaparHtml(nombreAct)}" autocomplete="off">
                     </div>
                     <div class="mt-3 text-start">
                         <label class="form-label fw-bold small text-muted">Precio Unitario (S/)</label>
@@ -530,7 +679,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     Swal.fire('Error', e.message, 'error');
                 }
             }
-        }, 300);
+        }, 250);
     };
 
     onSnapshot(collection(db, "productos"), (snap) => {
@@ -552,6 +701,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     let btnDiaMenos = document.getElementById("btnDiaMenos");
     let btnDiaMas = document.getElementById("btnDiaMas");
+    let btnDiaHoy = document.getElementById("btnDiaHoy");
 
     if (btnDiaMenos && fpConsumo) {
         btnDiaMenos.addEventListener("click", () => {
@@ -567,6 +717,27 @@ document.addEventListener("DOMContentLoaded", () => {
             currentDate.setDate(currentDate.getDate() + 1);
             fpConsumo.setDate(currentDate);
             fechaConsumo.dispatchEvent(new Event('change'));
+        });
+    }
+    if (btnDiaHoy && fpConsumo) {
+        btnDiaHoy.addEventListener("click", () => {
+            fpConsumo.setDate(new Date());
+            fechaConsumo.dispatchEvent(new Event('change'));
+        });
+    }
+
+    let btnCantMenos = document.getElementById("btnCantMenos");
+    let btnCantMas = document.getElementById("btnCantMas");
+    if (btnCantMenos && inputCantidad) {
+        btnCantMenos.addEventListener("click", () => {
+            let v = parseInt(inputCantidad.value, 10) || 1;
+            if (v > 1) inputCantidad.value = v - 1;
+        });
+    }
+    if (btnCantMas && inputCantidad) {
+        btnCantMas.addEventListener("click", () => {
+            let v = parseInt(inputCantidad.value, 10) || 1;
+            inputCantidad.value = v + 1;
         });
     }
 
@@ -647,9 +818,9 @@ document.addEventListener("DOMContentLoaded", () => {
                             <a class="dropdown-item d-flex justify-content-between align-items-center py-2 px-3" href="#" style="transition: all 0.2s ease;">
                                 <div class="d-flex align-items-center">
                                     <span class="fs-4 me-2 lh-1">${visual.emoji}</span>
-                                    <span class="fw-bold text-body-emphasis">${p.nombre}</span>
+                                    <span class="fw-bold text-body-emphasis">${escaparHtml(p.nombre)}</span>
                                 </div>
-                                <span class="badge bg-light border text-dark fs-6 ms-3">S/ ${parseFloat(p.precio).toFixed(2)}</span>
+                                <span class="badge bg-primary text-white rounded-pill px-3 py-2 fs-6 ms-3 shadow-sm">S/ ${parseFloat(p.precio).toFixed(2)}</span>
                             </a>
                         `;
                         li.onmousedown = (e) => { e.preventDefault(); seleccionar(p.nombre); };
@@ -675,17 +846,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
         function actSel(items) {
             items.forEach((item, i) => {
+                let badge = item.querySelector('.badge');
                 if (i === indiceSeleccionado) {
                     item.classList.add("active");
                     item.style.backgroundColor = "#0d6efd";
                     item.querySelector('.text-body-emphasis').style.color = "white";
-                    item.querySelector('.badge').classList.replace('text-dark', 'text-primary');
+                    if (badge) {
+                        badge.classList.remove('bg-primary', 'text-white');
+                        badge.classList.add('bg-white', 'text-primary');
+                    }
                     item.scrollIntoView({ block: "nearest" });
                 } else {
                     item.classList.remove("active");
                     item.style.backgroundColor = "";
                     item.querySelector('.text-body-emphasis').style.color = "";
-                    item.querySelector('.badge').classList.replace('text-primary', 'text-dark');
+                    if (badge) {
+                        badge.classList.remove('bg-white', 'text-primary');
+                        badge.classList.add('bg-primary', 'text-white');
+                    }
                 }
             });
         }
@@ -763,28 +941,37 @@ document.addEventListener("DOMContentLoaded", () => {
         if (saldoAFavor < 0) saldoAFavor = 0;
 
         if (pendienteMostrar > 0.01) {
-            badgeHTML = `<span class="badge bg-danger px-4 py-2 rounded-pill shadow-sm fs-5"><i class="bi bi-exclamation-triangle-fill me-1"></i> FALTAN: S/ ${pendienteMostrar.toFixed(2)}</span>`;
+            badgeHTML = `<span class="badge bg-danger px-4 py-2 rounded-pill shadow-sm fs-6"><i class="bi bi-exclamation-triangle-fill me-1"></i> FALTAN: S/ ${pendienteMostrar.toFixed(2)}</span>`;
         } else if (saldoAFavor > 0.01) {
-            badgeHTML = `<span class="badge bg-success px-4 py-2 rounded-pill shadow-sm fs-5"><i class="bi bi-gift-fill me-1"></i> A FAVOR: S/ ${saldoAFavor.toFixed(2)}</span>`;
+            badgeHTML = `<span class="badge bg-success px-4 py-2 rounded-pill shadow-sm fs-6"><i class="bi bi-gift-fill me-1"></i> A FAVOR: S/ ${saldoAFavor.toFixed(2)}</span>`;
         } else {
-            badgeHTML = `<span class="badge bg-secondary px-4 py-2 rounded-pill shadow-sm fs-5"><i class="bi bi-shield-check me-1"></i> AL DÍA</span>`;
+            badgeHTML = `<span class="badge bg-secondary px-4 py-2 rounded-pill shadow-sm fs-6"><i class="bi bi-shield-check me-1"></i> AL DÍA</span>`;
         }
 
         estadoCuentaMesVisual.innerHTML = `
-            <div class="d-inline-flex bg-white px-4 py-3 rounded-4 shadow-sm border border-light mb-3 w-100 justify-content-center">
-                <div class="pe-4 border-end w-50 text-center">
-                    <span class="d-block text-muted fw-bold mb-1" style="font-size: 0.85rem;">PENDIENTE</span>
-                    <span class="fw-bold text-dark lh-1 fs-2">S/ ${pendienteMostrar.toFixed(2)}</span>
+            <div class="d-inline-flex px-3 py-3 rounded-4 border border-secondary-subtle mb-3 w-100 justify-content-center" style="background-color: var(--bs-tertiary-bg);">
+                <div class="pe-3 border-end border-secondary-subtle w-50 text-center">
+                    <span class="d-block text-muted fw-bold mb-1" style="font-size: 0.75rem; letter-spacing: 0.4px;">PENDIENTE</span>
+                    <span class="fw-bold text-body-emphasis lh-1 fs-3">S/ ${pendienteMostrar.toFixed(2)}</span>
                 </div>
-                <div class="ps-4 w-50 text-center">
-                    <span class="d-block text-muted fw-bold mb-1" style="font-size: 0.85rem;">CANCELÓ</span>
-                    <span class="fw-bold text-success lh-1 fs-2">S/ ${canceloMostrar.toFixed(2)}</span>
+                <div class="ps-3 w-50 text-center">
+                    <span class="d-block text-muted fw-bold mb-1" style="font-size: 0.75rem; letter-spacing: 0.4px;">CANCELÓ</span>
+                    <span class="fw-bold text-success lh-1 fs-3">S/ ${canceloMostrar.toFixed(2)}</span>
                 </div>
             </div>
             <div class="text-center mt-1">
                 ${badgeHTML}
             </div>
         `;
+
+        // Actualizar también la barra compacta de móvil
+        let movilPendienteEl = document.getElementById("movilPendiente");
+        let movilCanceloEl = document.getElementById("movilCancelo");
+        if (movilPendienteEl) {
+            movilPendienteEl.textContent = `S/ ${pendienteMostrar.toFixed(2)}`;
+            movilPendienteEl.className = pendienteMostrar > 0.01 ? "fw-bold text-danger fs-6" : "fw-bold text-body-emphasis fs-6";
+        }
+        if (movilCanceloEl) movilCanceloEl.textContent = `S/ ${canceloMostrar.toFixed(2)}`;
 
         if (totalAcumulado && (!inputBusquedaTabla || inputBusquedaTabla.value.trim() === "")) {
             totalAcumulado.textContent = `S/ ${pendienteMostrar.toFixed(2)}`;
@@ -800,12 +987,12 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (todosSemanasPagadas && consumosFiltrados.length > 0) {
-                btnMarcarMesPagado.innerHTML = '<i class="bi bi-x-circle"></i> DESMARCAR MES';
-                btnMarcarMesPagado.className = "btn btn-outline-danger fw-bold py-2 px-3 shadow-sm bg-white rounded-pill mt-2 mt-sm-0";
+                btnMarcarMesPagado.innerHTML = '<i class="bi bi-x-circle me-1"></i>Desmarcar Mes';
+                btnMarcarMesPagado.className = "btn btn-sm btn-outline-danger fw-bold py-1 px-3 shadow-sm rounded-pill";
                 btnMarcarMesPagado.setAttribute("data-estado", "pagado");
             } else {
-                btnMarcarMesPagado.innerHTML = '<i class="bi bi-check-all fs-5"></i> Cobrar Mes';
-                btnMarcarMesPagado.className = "btn btn-outline-success fw-bold py-2 px-3 shadow-sm bg-white rounded-pill mt-2 mt-sm-0 fs-6";
+                btnMarcarMesPagado.innerHTML = '<i class="bi bi-check-all fs-6 me-1"></i>Cobrar Mes';
+                btnMarcarMesPagado.className = "btn btn-sm btn-outline-success fw-bold py-1 px-3 shadow-sm rounded-pill";
                 btnMarcarMesPagado.setAttribute("data-estado", "pendiente");
             }
         }
@@ -1094,7 +1281,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         if (filtrados.length === 0) {
-            tablaConsumos.innerHTML = '<tr><td colspan="4" class="text-center text-muted py-5 fs-5">No hay consumos en este mes.</td></tr>';
+            tablaConsumos.innerHTML = '<tr class="fila-vacia"><td colspan="4" class="text-center text-muted py-5 fs-5">No hay consumos en este mes.</td></tr>';
             if (totalAcumulado) totalAcumulado.textContent = "S/ 0.00";
             return;
         }
@@ -1138,7 +1325,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     })
                     .reduce((acc, curr) => acc + curr.precio, 0);
 
-                let colorFondo = todosPagados ? '#d1e7dd' : '#f0f7ff';
+                let colorFondo = todosPagados ? 'rgba(25, 135, 84, 0.14)' : 'rgba(13, 110, 253, 0.12)';
                 let colorBorde = todosPagados ? '#198754' : '#0d6efd';
                 let colorTexto = todosPagados ? 'text-success' : 'text-primary';
 
@@ -1149,8 +1336,9 @@ document.addEventListener("DOMContentLoaded", () => {
                     : `<button class="btn btn-warning text-dark rounded-pill fw-bold py-2 px-4 shadow-sm border-0" onclick="window.pagarYMarcarSemana('${identificadorGrupo}', ${deudaSemana}, '${grpInfo.textoCabecera}')"><i class="bi bi-cash-coin me-1"></i>Pagar Todo</button>`;
 
                 let trGrupo = document.createElement("tr");
+                trGrupo.className = "fila-grupo-semana";
                 trGrupo.innerHTML = `
-                    <td colspan="4" class="py-3 ps-3 ps-md-4" style="background-color: ${colorFondo}; border-left: 6px solid ${colorBorde}; border-bottom: 2px solid rgba(0,0,0,0.05);">
+                    <td colspan="4" class="py-3 ps-3 ps-md-4" style="background-color: ${colorFondo}; border-left: 6px solid ${colorBorde}; border-bottom: 1px solid var(--bs-border-color);">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 pe-2">
                             <div class="d-flex align-items-center flex-wrap">
                                 <span class="fw-bold ${colorTexto} fs-5"><i class="bi bi-calendar3 me-2"></i>${grpInfo.textoCabecera}</span>
@@ -1169,11 +1357,12 @@ document.addEventListener("DOMContentLoaded", () => {
                     semanaActual = kSemana;
                     let totalSemana = consumosPorSemana[kSemana].reduce((acc, c) => acc + c.precio, 0);
                     let trSub = document.createElement("tr");
+                    trSub.className = "fila-sub-semana";
                     trSub.innerHTML = `
                         <td colspan="4" class="py-2 ps-4" style="background-color: rgba(13,110,253,0.07); border-left: 6px solid rgba(13,110,253,0.35);">
                             <div class="d-flex justify-content-between align-items-center pe-3">
                                 <span class="fw-bold text-secondary"><i class="bi bi-calendar-week me-2"></i>Semana 0${grpInfo.numSemana}</span>
-                                <span class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis px-3 py-2">Consumido: S/ ${totalSemana.toFixed(2)}</span>
+                                <span class="badge rounded-pill bg-secondary text-white px-3 py-2">Consumido: S/ ${totalSemana.toFixed(2)}</span>
                             </div>
                         </td>
                     `;
@@ -1186,10 +1375,11 @@ document.addEventListener("DOMContentLoaded", () => {
             let fechaObjForDisplay = new Date(r.fecha + 'T00:00:00');
             let f = fechaObjForDisplay.toLocaleDateString('es-PE', { weekday: 'long', day: 'numeric', month: 'long' });
             let tr = document.createElement("tr");
+            tr.className = "fila-consumo-item";
             let nombreSeguro = r.productoNombre.replace(/'/g, "\\'");
 
             let tachadoClase = itemPagado ? "text-decoration: line-through; opacity: 0.5;" : "";
-            let colorLetra = itemPagado ? "text-muted" : "text-dark";
+            let colorLetra = itemPagado ? "text-muted" : "text-body-emphasis";
 
             let btnCobroIndividual = "";
             if (!itemPagado) {
@@ -1199,10 +1389,10 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             tr.innerHTML = `
-                <td class="ps-4 text-muted fs-6" style="${tachadoClase}">${f.charAt(0).toUpperCase() + f.slice(1)}</td>
-                <td class="fw-bold fs-6 ${colorLetra}" style="${tachadoClase}">${r.productoNombre}</td>
-                <td class="text-center fw-bold fs-5 ${colorLetra}" style="${tachadoClase}">S/ ${r.precio.toFixed(2)}</td>
-                <td class="text-center" style="white-space: nowrap;">
+                <td class="ps-4 text-muted fs-6 td-fecha" style="${tachadoClase}">${f.charAt(0).toUpperCase() + f.slice(1)}</td>
+                <td class="fw-bold fs-6 ${colorLetra} td-producto" style="${tachadoClase}">${r.productoNombre}</td>
+                <td class="text-center fw-bold fs-5 ${colorLetra} td-monto" style="${tachadoClase}">S/ ${r.precio.toFixed(2)}</td>
+                <td class="text-center td-acciones" style="white-space: nowrap;">
                     <div class="d-flex justify-content-end align-items-center me-2">
                         ${btnCobroIndividual}
                         <button class="btn btn-outline-primary rounded-circle me-2 d-flex align-items-center justify-content-center" style="width:38px; height:38px;" onclick="window.editarRegistro('${r.id}', '${nombreSeguro}', ${r.precio}, '${r.fecha}')" title="Editar consumo">
@@ -1246,8 +1436,6 @@ document.addEventListener("DOMContentLoaded", () => {
     };
 
     window.editarPago = async (id, montoActual, fechaDB, metodoActual, pagadorActual) => {
-        let p = fechaDB.split('-');
-
         let { value: formValues } = await Swal.fire({
             title: '<h3 class="fw-bold mb-0">Editar Pago</h3>',
             html: `
@@ -1327,23 +1515,23 @@ document.addEventListener("DOMContentLoaded", () => {
             let metodo = pago.metodo || "Efectivo";
             let colorMetodo = metodo === "Yape" ? "#742384" : "#198754";
             let iconoMetodo = metodo === "Yape" ? "bi-qr-code" : "bi-cash-stack";
-            let textoPagador = pago.pagador ? `<br><small class="text-secondary fw-bold fs-6"><i class="bi bi-chat-left-text me-1"></i>${pago.pagador}</small>` : "";
+            let textoPagador = pago.pagador ? `<br><small class="text-secondary fw-bold"><i class="bi bi-chat-left-text me-1"></i>${pago.pagador}</small>` : "";
 
             let li = document.createElement("li");
-            li.className = "list-group-item d-flex justify-content-between align-items-center px-4 py-3 border-bottom";
+            li.className = "list-group-item d-flex justify-content-between align-items-center px-3 py-3 border-bottom";
             li.innerHTML = `
                 <div class="d-flex align-items-center">
-                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm flex-shrink-0" style="width: 45px; height: 45px; background-color: ${colorMetodo}; color: white;">
-                        <i class="bi ${iconoMetodo} fs-4"></i>
+                    <div class="rounded-circle d-flex align-items-center justify-content-center me-3 shadow-sm flex-shrink-0" style="width: 42px; height: 42px; background-color: ${colorMetodo}; color: white;">
+                        <i class="bi ${iconoMetodo} fs-5"></i>
                     </div>
                     <div>
-                        <span class="d-block text-dark fw-bold fs-5">S/ ${pago.monto.toFixed(2)} <span class="badge ms-2" style="background-color: ${colorMetodo};">${metodo}</span></span>
+                        <span class="d-block text-body-emphasis fw-bold fs-6">S/ ${pago.monto.toFixed(2)} <span class="badge ms-1" style="background-color: ${colorMetodo};">${metodo}</span></span>
                         <small class="text-muted fw-semibold">El ${d}-${m}-${y}</small>${textoPagador}
                     </div>
                 </div>
                 <div class="d-flex gap-2">
-                    <button class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center" style="width:38px; height:38px;" onclick="window.editarPago('${pago.id}', ${pago.monto}, '${pago.fecha}', '${metodo}', '${pago.pagador || ''}')"><i class="bi bi-pencil-square fs-5"></i></button>
-                    <button class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" style="width:38px; height:38px;" onclick="window.eliminarPago('${pago.id}')"><i class="bi bi-x-lg fs-5"></i></button>
+                    <button class="btn btn-outline-primary rounded-circle d-flex align-items-center justify-content-center" style="width:36px; height:36px;" onclick="window.editarPago('${pago.id}', ${pago.monto}, '${pago.fecha}', '${metodo}', '${pago.pagador || ''}')"><i class="bi bi-pencil-square"></i></button>
+                    <button class="btn btn-outline-danger rounded-circle d-flex align-items-center justify-content-center" style="width:36px; height:36px;" onclick="window.eliminarPago('${pago.id}')"><i class="bi bi-x-lg"></i></button>
                 </div>
             `;
             listaPagosVisual.appendChild(li);
@@ -1454,10 +1642,8 @@ document.addEventListener("DOMContentLoaded", () => {
                                 const inputManual = document.getElementById('custom-price-input');
                                 const confirmBtn = Swal.getConfirmButton();
 
-
                                 if (confirmBtn) confirmBtn.classList.add('d-none');
                                 if (document.activeElement) document.activeElement.blur();
-
 
                                 boxes.forEach(box => {
                                     box.addEventListener('click', () => {
@@ -1702,6 +1888,278 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    // --- HELPER PARA GENERAR Y DESCARGAR EL PDF (TABLA ÚNICA ALINEADA Y SIN HUECOS EN BLANCO) ---
+    async function generarYDescargarPDF(consumosLista, tituloPeriodo, fileNameBase, mesReferencia = "todos", btnEl = null) {
+        if (!consumosLista || consumosLista.length === 0) return;
+
+        let sumaTotalPendientePDF = 0;
+        let sumaTotalConsumidoPDF = 0;
+        consumosLista.forEach((r) => {
+            let precioNum = Number(r.precio || 0);
+            sumaTotalConsumidoPDF += precioNum;
+            let grp = getGroupData(r.fecha, mesReferencia);
+            let semanaDoc = semanasPagadas.find(s => s.idGrupo === grp.idGrupo);
+            let itemPagado = r.pagado === true || (semanaDoc && (!r.timestamp || r.timestamp <= semanaDoc.timestamp));
+            if (!itemPagado) sumaTotalPendientePDF += precioNum;
+        });
+
+        let ocupacionTexto = etiquetaRolEl ? etiquetaRolEl.textContent : 'Personal';
+        let tituloTotal = sumaTotalPendientePDF > 0 ? "TOTAL PENDIENTE" : "TOTAL CONSUMIDO";
+        let montoTarjetaTotal = sumaTotalPendientePDF > 0 ? sumaTotalPendientePDF : sumaTotalConsumidoPDF;
+
+        if (sumaTotalPendientePDF === 0) {
+            let confZero = await Swal.fire({
+                title: '<h3 class="fw-bold mb-0">Periodo Cancelado</h3>',
+                html: `<p class="fs-5 mt-3">El reporte (${tituloPeriodo}) no tiene deudas.<br>¿Descargar comprobante?</p>`,
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonColor: '#0d6efd',
+                confirmButtonText: 'Sí, descargar',
+                cancelButtonText: 'Cancelar',
+                customClass: { popup: 'rounded-4 py-4', confirmButton: 'btn btn-primary btn-lg rounded-pill px-4 fw-bold border-0 text-white', cancelButton: 'btn btn-secondary btn-lg rounded-pill px-4 fw-bold border-0 text-white' },
+                didOpen: () => { Swal.getConfirmButton().style.cssText = 'background-color: #0d6efd !important; color: white !important;'; }
+            });
+            if (!confZero.isConfirmed) return;
+        }
+
+        let htmlOriginalBtn = btnEl ? btnEl.innerHTML : "";
+        if (btnEl) {
+            btnEl.innerHTML = '<i class="bi bi-hourglass-split"></i>...';
+            btnEl.disabled = true;
+        }
+
+        let gruposOrdenados = [];
+        let mapaGrupos = new Map();
+        consumosLista.forEach(r => {
+            let grpData = getGroupData(r.fecha, mesReferencia);
+            if (!mapaGrupos.has(grpData.idGrupo)) {
+                let nuevoGrupo = { idGrupo: grpData.idGrupo, textoCabecera: grpData.textoCabecera, items: [] };
+                mapaGrupos.set(grpData.idGrupo, nuevoGrupo);
+                gruposOrdenados.push(nuevoGrupo);
+            }
+            mapaGrupos.get(grpData.idGrupo).items.push(r);
+        });
+
+        let diasCortos = ['Dom.', 'Lun.', 'Mar.', 'Mié.', 'Jue.', 'Vie.', 'Sáb.'];
+        let filasHtml = "";
+
+        gruposOrdenados.forEach(grupo => {
+            let todosPagadosPDF = grupo.items.every(x => {
+                let s = semanasPagadas.find(sw => sw.idGrupo === grupo.idGrupo);
+                return x.pagado === true || (s && (!x.timestamp || x.timestamp <= s.timestamp));
+            });
+
+            let badgePDF = todosPagadosPDF
+                ? `<span style="color: #198754; font-size: 11px; font-weight: normal;">(CANCELADA)</span>`
+                : `<span style="color: #dc3545; font-size: 11px; font-weight: normal;">(PENDIENTE)</span>`;
+
+            filasHtml += `
+                <tr class="fila-pdf" style="background-color: #f0f7fe;">
+                    <td colspan="4" style="padding: 8px 14px; border-bottom: 2px solid #0d6efd; color: #0d6efd; font-weight: bold; font-size: 13px; text-align: left;">
+                        ${grupo.textoCabecera} ${badgePDF}
+                    </td>
+                </tr>
+            `;
+
+            let totalGrupo = 0;
+            let semanaActualPDF = "";
+
+            grupo.items.forEach((r, idx) => {
+                let [y, m, d] = r.fecha.split('-');
+                let fechaDisplay = new Date(r.fecha + 'T00:00:00');
+                let grpData = getGroupData(r.fecha, mesReferencia);
+                let semanaDoc = semanasPagadas.find(s => s.idGrupo === grupo.idGrupo);
+                let itemPagado = r.pagado === true || (semanaDoc && (!r.timestamp || r.timestamp <= semanaDoc.timestamp));
+                let precioNum = Number(r.precio || 0);
+                totalGrupo += precioNum;
+
+                if (tipoCuentaActiva === 'mensual') {
+                    let claveSemana = `${grupo.idGrupo}_S${grpData.numSemana}`;
+                    if (claveSemana !== semanaActualPDF) {
+                        semanaActualPDF = claveSemana;
+                        let subtotalSemana = grupo.items
+                            .filter(x => getGroupData(x.fecha, mesReferencia).numSemana === grpData.numSemana)
+                            .reduce((acc, x) => acc + Number(x.precio || 0), 0);
+                        filasHtml += `
+                            <tr class="fila-pdf" style="background-color: #f4f6f8;">
+                                <td colspan="3" style="padding: 7px 14px 7px 26px; color: #6c757d; font-weight: bold; font-size: 12px; border-bottom: 1px solid #dee2e6;">Semana 0${grpData.numSemana}</td>
+                                <td style="padding: 7px 14px; color: #6c757d; font-weight: bold; font-size: 12px; text-align: right; border-bottom: 1px solid #dee2e6;">Subtotal: S/ ${subtotalSemana.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    }
+                }
+
+                let bgFila = idx % 2 === 0 ? "#fffffe" : "#fcfcfb";
+                let tachado = itemPagado ? "text-decoration: line-through; color: #6c757c !important;" : "";
+
+                filasHtml += `
+                    <tr class="fila-pdf" style="background-color: ${bgFila};">
+                        <td style="padding: 8px 14px; border-bottom: 1px solid #dee2e6; color: #000001; font-weight: bold; text-align: left; font-size: 13.5px; ${tachado}">${diasCortos[fechaDisplay.getDay()]}</td>
+                        <td style="padding: 8px 14px; border-bottom: 1px solid #dee2e6; color: #495057; text-align: left; font-size: 13.5px; white-space: nowrap; ${tachado}">${d}/${m}/${y}</td>
+                        <td style="padding: 8px 14px; border-bottom: 1px solid #dee2e6; color: #212528; text-align: left; font-size: 14px; ${tachado}">${r.productoNombre}</td>
+                        <td style="padding: 8px 14px; border-bottom: 1px solid #dee2e6; color: #212528;">
+                            <div style="display: flex; justify-content: space-between; width: 85px; margin-left: auto; font-weight: bold; font-size: 14.5px; ${tachado}">
+                                <span>S/</span>
+                                <span>${precioNum.toFixed(2)}</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            filasHtml += `
+                <tr class="fila-pdf" style="background-color: #fdf2f2;">
+                    <td colspan="3" style="padding: 8px 14px; text-align: right; font-size: 13px; color: #dc3545; font-weight: bold; border-bottom: 2px solid #dee2e6;">Total consumido en el periodo:</td>
+                    <td style="padding: 8px 14px; border-bottom: 2px solid #dee2e6; color: #dc3545; font-weight: bold;">
+                        <div style="display: flex; justify-content: space-between; width: 85px; margin-left: auto; font-size: 14px;">
+                            <span>S/</span><span>${totalGrupo.toFixed(2)}</span>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        });
+
+        let reciboPDF = document.createElement("div");
+        reciboPDF.innerHTML = `
+            <div style="width: 1122px; padding: 12px 40px 4px 40px; box-sizing: border-box; font-family: Arial, sans-serif; background-color: #fffffe; color: #000001;">
+                <div style="text-align: center; border-bottom: 3px solid #0d6efd; padding-bottom: 8px; margin-bottom: 12px;">
+                    <div style="color: #0d6efd; margin: 0; font-size: 30px; font-weight: 900;">Quiosco</div>
+                    <div style="color: #6c757d; margin: 3px 0 0 0; font-size: 13.5px; text-transform: uppercase; font-weight: bold;">REPORTE DE CONSUMO - ${tituloPeriodo}</div>
+                </div>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 16px; background-color: #f8f9fb; border: 1px solid #dee2e6; color: #212528;">
+                    <tr style="text-align: center;">
+                        <td style="padding: 12px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>CLIENTE:</strong><br>${nombreUsuario}</td>
+                        <td style="padding: 12px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>OCUPACIÓN:</strong><br>${ocupacionTexto}</td>
+                        <td style="padding: 12px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>PERIODO:</strong><br>${tituloPeriodo}</td>
+                        <td style="padding: 12px 10px; width: 25%;"><strong>EMISIÓN:</strong><br>${new Date().toLocaleDateString('es-PE')}</td>
+                    </tr>
+                </table>
+
+                <table style="width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 18px;">
+                    <colgroup>
+                        <col style="width: 10%;">
+                        <col style="width: 14%;">
+                        <col style="width: 58%;">
+                        <col style="width: 18%;">
+                    </colgroup>
+                    <thead>
+                        <tr style="background-color: #0d6efd; color: #fffffe;">
+                            <th style="padding: 10px 14px; text-align: left; font-size: 13.5px;">Día</th>
+                            <th style="padding: 10px 14px; text-align: left; font-size: 13.5px;">Fecha</th>
+                            <th style="padding: 10px 14px; text-align: left; font-size: 13.5px;">Detalle de Consumo</th>
+                            <th style="padding: 10px 14px; text-align: right; font-size: 13.5px;">Importe</th>
+                        </tr>
+                    </thead>
+                    <tbody>${filasHtml}</tbody>
+                </table>
+
+                <div class="pie-yape-pdf" style="margin: 0; padding: 0;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <tr>
+                            <td style="width: 48%; padding-right: 15px;">
+                                <table style="width: 100%; background: linear-gradient(135deg, #742384 0%, #521461 100%); border-radius: 14px; color: #fffffe; border-collapse: collapse; height: 124px; overflow: hidden;">
+                                    <tr>
+                                        <td style="padding: 18px 16px 18px 24px; vertical-align: middle; text-align: left;">
+                                            <div style="font-size: 24px; font-weight: 900; letter-spacing: 0.6px; line-height: 1.05; margin: 0;">YAPE</div>
+                                            <div style="width: 36px; height: 3px; background-color: #00d4b3; border-radius: 2px; margin: 7px 0 9px 0;"></div>
+                                            <div style="font-size: 13.5px; color: #f3e8ff; line-height: 1.3;">
+                                                <span style="opacity: 0.85;">TITULAR:</span> <strong style="color: #ffffff; letter-spacing: 0.3px;">ROSA RO***</strong>
+                                            </div>
+                                            <div style="margin-top: 4px; font-size: 11.5px; color: #7ef4df; font-weight: 700;">
+                                                Escanea el QR y envía tu captura
+                                            </div>
+                                        </td>
+                                        <td style="padding: 12px 18px 12px 8px; vertical-align: middle; text-align: right; width: 118px;">
+                                            <table style="background: #ffffff; border-radius: 10px; width: 98px; height: 98px; border-collapse: collapse; margin-left: auto; box-shadow: 0 4px 10px rgba(0,0,0,0.22);">
+                                                <tr>
+                                                    <td style="text-align: center; vertical-align: middle; padding: 5px;">
+                                                        <img src="yape.png" style="width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto; border-radius: 6px;" onerror="this.style.display='none'">
+                                                    </td>
+                                                </tr>
+                                            </table>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                            <td style="width: 52%; padding-left: 15px;">
+                                <table style="width: 100%; background-color: #e9ecef; border-radius: 14px; border: 1px solid #dee2e6; border-collapse: collapse; height: 124px;">
+                                    <tr>
+                                        <td style="text-align: center; vertical-align: middle; padding: 20px;">
+                                            <div style="margin: 0 0 5px 0; color: #212528; font-weight: 900; font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase;">${tituloTotal}</div>
+                                            <div style="margin: 0; font-size: 42px; color: #0d6efd; font-weight: 900;">S/ ${montoTarjetaTotal.toFixed(2)}</div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                    <div style="text-align: center; color: #495057; font-size: 15px; margin-top: 16px; margin-bottom: 0; font-weight: bold; font-style: italic;">
+                        <p style="margin: 0;">Se agradece el pronto pago de su cuenta, Tenga un excelente día.</p>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        let opcionesPDF = {
+            margin: [6, 0, 6, 0],
+            filename: `${limpiarNombreArchivo(fileNameBase)}.pdf`,
+            image: { type: 'jpeg', quality: 1.0 },
+            html2canvas: { scale: 2, useCORS: true, width: 1122, windowWidth: 1122, x: 0, y: 0, scrollX: 0, scrollY: 0 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' },
+            pagebreak: { mode: 'css', avoid: ['.fila-pdf', '.pie-yape-pdf'] }
+        };
+
+        try {
+            let worker = html2pdf().set(opcionesPDF).from(reciboPDF);
+            let pdf = await worker.toPdf().get('pdf');
+            let canvas = worker.prop && worker.prop.canvas;
+
+            // Eliminar automáticamente cualquier hoja final completamente en blanco
+            if (pdf && canvas) {
+                let pageW = pdf.internal.pageSize.getWidth();
+                let pageH = pdf.internal.pageSize.getHeight();
+                let innerH = pageH - 12;
+                let pxPorPagina = Math.floor(canvas.width * (innerH / pageW));
+                let ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+                while (pdf.internal.getNumberOfPages() > 1) {
+                    let totalPags = pdf.internal.getNumberOfPages();
+                    let inicioY = (totalPags - 1) * pxPorPagina;
+                    if (inicioY >= canvas.height) {
+                        pdf.deletePage(totalPags);
+                        continue;
+                    }
+                    let altoSlice = Math.min(pxPorPagina, canvas.height - inicioY);
+                    if (altoSlice <= 2) {
+                        pdf.deletePage(totalPags);
+                        continue;
+                    }
+                    let imgData = ctx.getImageData(0, inicioY, canvas.width, altoSlice).data;
+                    let tieneContenido = false;
+                    for (let i = 0; i < imgData.length; i += 32) {
+                        if (imgData[i + 3] > 10 && (imgData[i] < 245 || imgData[i + 1] < 245 || imgData[i + 2] < 245)) {
+                            tieneContenido = true;
+                            break;
+                        }
+                    }
+                    if (!tieneContenido) {
+                        pdf.deletePage(totalPags);
+                    } else {
+                        break;
+                    }
+                }
+            }
+
+            pdf.save(`${limpiarNombreArchivo(fileNameBase)}.pdf`);
+        } finally {
+            if (btnEl) {
+                btnEl.innerHTML = htmlOriginalBtn;
+                btnEl.disabled = false;
+            }
+        }
+    }
+
+    let btnExportarMenu = document.getElementById("btnExportarMenu");
     let btnExportarPDF = document.getElementById("btnExportarPDF");
 
     if (btnExportarPDF) {
@@ -1710,7 +2168,7 @@ document.addEventListener("DOMContentLoaded", () => {
             let nombreMesHeader = mesFiltro.options[mesFiltro.selectedIndex].text;
             let consumosExportar = [];
             let tituloPeriodo = "";
-            let fileNamePersonalizado = `Consumo_${nombreUsuario.replace(/ /g, "_")}`;
+            let fileNamePersonalizado = `Cuenta ${nombreUsuario}`;
 
             if (mesSeleccionado === "todos") {
                 let { isConfirmed } = await Swal.fire({
@@ -1726,7 +2184,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 if (!isConfirmed) return;
                 consumosExportar = historialConsumos;
                 tituloPeriodo = "HISTÓRICO COMPLETO";
-                fileNamePersonalizado += `_Global`;
+                fileNamePersonalizado = `Cuenta ${nombreUsuario} - Global`;
 
             } else {
                 let consumosDelMes = historialConsumos.filter(r => obtenerDatosSemana(r.fecha).mesEfectivo == mesSeleccionado);
@@ -1742,7 +2200,7 @@ document.addEventListener("DOMContentLoaded", () => {
                     let checkboxesHTML = semanasUnicas.map(s => `
                         <div class="form-check d-flex align-items-center mb-3">
                             <input class="form-check-input swal-week-checkbox shadow-sm me-3" type="checkbox" value="${s}" id="sem${s}" style="transform: scale(1.5); cursor: pointer;">
-                            <label class="form-check-label fw-bold text-dark fs-5" for="sem${s}" style="cursor: pointer;">Semana 0${s}</label>
+                            <label class="form-check-label fw-bold text-body-emphasis fs-5" for="sem${s}" style="cursor: pointer;">Semana 0${s}</label>
                         </div>
                     `).join('');
 
@@ -1750,7 +2208,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         title: '<h3 class="fw-bold mb-0 text-danger"><i class="bi bi-file-earmark-pdf-fill"></i> Crear PDF</h3>',
                         html: `
                             <p class="text-muted fs-6 mb-4">Selecciona las semanas de <b>${nombreMesHeader}</b> que deseas incluir en el reporte:</p>
-                            <div class="bg-light p-4 rounded-4 border shadow-sm text-start mx-auto" style="max-width: 300px;">
+                            <div class="p-4 rounded-4 border shadow-sm text-start mx-auto" style="max-width: 300px; background-color: var(--bs-tertiary-bg);">
                                 <div class="form-check d-flex align-items-center mb-3 pb-3 border-bottom border-secondary border-opacity-25">
                                    <input class="form-check-input shadow-sm me-3" type="checkbox" id="selectAllWeeks" onchange="document.querySelectorAll('.swal-week-checkbox').forEach(cb => cb.checked = this.checked)" style="transform: scale(1.5); cursor: pointer;">
                                    <label class="form-check-label fw-bolder text-primary fs-5" for="selectAllWeeks" style="cursor: pointer;">Seleccionar Todo</label>
@@ -1776,19 +2234,15 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!isConfirmed || !semanasElegidas) return;
 
                     consumosExportar = consumosDelMes.filter(r => semanasElegidas.includes(getGroupData(r.fecha, mesSeleccionado).numSemana));
+                    let mesCorto = nombreMesHeader.substring(0, 3);
 
                     if (semanasElegidas.length === semanasUnicas.length) {
                         tituloPeriodo = `MES DE ${nombreMesHeader.toUpperCase()}`;
-                        fileNamePersonalizado += `_${nombreMesHeader}`;
+                        fileNamePersonalizado = `Cuenta ${nombreUsuario} - ${nombreMesHeader}`;
                     } else {
                         let numFormateados = semanasElegidas.map(s => `0${s}`).join(', ');
                         tituloPeriodo = `SEMANAS: ${numFormateados} - ${nombreMesHeader.toUpperCase()}`;
-
-                        if (semanasElegidas.length === 1) {
-                            fileNamePersonalizado += `_Sem${semanasElegidas[0]}_${nombreMesHeader.substring(0, 3)}`;
-                        } else {
-                            fileNamePersonalizado += `_Sems${semanasElegidas.join('-')}_${nombreMesHeader.substring(0, 3)}`;
-                        }
+                        fileNamePersonalizado = `Cuenta ${nombreUsuario} - Sem ${semanasElegidas.join('-')} ${mesCorto}`;
                     }
                 } else {
                     let { isConfirmed } = await Swal.fire({
@@ -1804,212 +2258,123 @@ document.addEventListener("DOMContentLoaded", () => {
                     if (!isConfirmed) return;
                     consumosExportar = consumosDelMes;
                     tituloPeriodo = `MES DE ${nombreMesHeader.toUpperCase()}`;
-                    fileNamePersonalizado += `_${nombreMesHeader}`;
+                    fileNamePersonalizado = `Cuenta ${nombreUsuario} - ${nombreMesHeader}`;
                 }
             }
 
             if (consumosExportar.length === 0) return;
+            await generarYDescargarPDF(consumosExportar, tituloPeriodo, fileNamePersonalizado, mesSeleccionado, btnExportarMenu || btnExportarPDF);
+        });
+    }
 
-            let sumaTotalPDF_Test = 0;
-            consumosExportar.forEach((r) => {
-                let grp = getGroupData(r.fecha, mesSeleccionado);
-                let semanaDoc = semanasPagadas.find(s => s.idGrupo === grp.idGrupo);
-                let itemPagado = r.pagado === true || (semanaDoc && (!r.timestamp || r.timestamp <= semanaDoc.timestamp));
-                if (!itemPagado) sumaTotalPDF_Test += r.precio;
-            });
-
-            let ocupacionTexto = etiquetaRolEl ? etiquetaRolEl.textContent : 'Personal';
-            let tituloTotal = "TOTAL PENDIENTE";
-
-            if (sumaTotalPDF_Test === 0) {
-                let confZero = await Swal.fire({
-                    title: '<h3 class="fw-bold mb-0">Periodo Cancelado</h3>',
-                    html: `<p class="fs-5 mt-3">El reporte (${tituloPeriodo}) no tiene deudas.<br>¿Descargar comprobante?</p>`,
-                    icon: 'info',
-                    showCancelButton: true,
-                    confirmButtonColor: '#0d6efd',
-                    confirmButtonText: 'Sí, descargar',
-                    cancelButtonText: 'Cancelar',
-                    customClass: { popup: 'rounded-4 py-4', confirmButton: 'btn btn-primary btn-lg rounded-pill px-4 fw-bold border-0 text-white', cancelButton: 'btn btn-secondary btn-lg rounded-pill px-4 fw-bold border-0 text-white' },
-                    didOpen: () => { Swal.getConfirmButton().style.cssText = 'background-color: #0d6efd !important; color: white !important;'; }
-                });
-                if (!confZero.isConfirmed) return;
+    // --- UNIR SEMANAS / RANGO DE FECHAS EN UN SOLO PDF ---
+    let btnExportarPDFUnido = document.getElementById("btnExportarPDFUnido");
+    if (btnExportarPDFUnido) {
+        btnExportarPDFUnido.addEventListener("click", async () => {
+            if (historialConsumos.length === 0) {
+                Swal.fire("Vacío", "No hay consumos registrados para unir en un PDF.", "info");
+                return;
             }
 
-            btnExportarPDF.innerHTML = '<i class="bi bi-hourglass-split"></i>...';
-            btnExportarPDF.disabled = true;
+            let ordenados = [...historialConsumos].sort((a, b) => a.fecha.localeCompare(b.fecha));
+            let fechaMin = ordenados[0].fecha;
+            let fechaMax = ordenados[ordenados.length - 1].fecha;
 
-            let grupoActualPDF = "";
-            let semanaActualPDF = "";
-            let filasHtml = "";
-
-            consumosExportar.forEach((r, index) => {
-                let grpData = getGroupData(r.fecha, mesSeleccionado);
-                let [y, m, d] = r.fecha.split('-');
-                let idGrupo = grpData.idGrupo;
-                let semanaDoc = semanasPagadas.find(s => s.idGrupo === idGrupo);
-                let itemPagado = r.pagado === true || (semanaDoc && (!r.timestamp || r.timestamp <= semanaDoc.timestamp));
-
-                if (idGrupo !== grupoActualPDF) {
-                    grupoActualPDF = idGrupo;
-                    let itemsGrupo = consumosExportar.filter(x => getGroupData(x.fecha, mesSeleccionado).idGrupo === idGrupo);
-                    let todosPagadosPDF = itemsGrupo.every(x => {
-                        let s = semanasPagadas.find(sw => sw.idGrupo === idGrupo);
-                        return x.pagado === true || (s && (!x.timestamp || x.timestamp <= s.timestamp));
-                    });
-                    let badgePDF = todosPagadosPDF ? `<span style="color: #198754; font-size: 11px; font-weight: normal;">(CANCELADA)</span>` : `<span style="color: #dc3545; font-size: 11px; font-weight: normal;">(PENDIENTE)</span>`;
-
-                    filasHtml += `
-                        <tr style="background-color: #f0f7fe; page-break-after: avoid;">
-                            <td colspan="4" style="padding: 10px 15px; border-bottom: 2px solid #0d6efd; color: #0d6efd; font-weight: bold; font-size: 13px;">
-                                ${grpData.textoCabecera} ${badgePDF}
-                            </td>
-                        </tr>
-                    `;
-                }
-
-                let diasCortos = ['Dom.', 'Lun.', 'Mar.', 'Mié.', 'Jue.', 'Vie.', 'Sáb.'];
-                let fechaDisplay = new Date(r.fecha + 'T00:00:00');
-                let bgFila = index % 2 === 0 ? "#fffffe" : "#fcfcfb";
-                let tachado = itemPagado ? "text-decoration: line-through; color: #6c757c !important;" : "";
-
-                if (tipoCuentaActiva === 'mensual') {
-                    let claveSemana = `${idGrupo}_S${grpData.numSemana}`;
-                    if (claveSemana !== semanaActualPDF) {
-                        semanaActualPDF = claveSemana;
-                        let subtotalSemana = consumosExportar
-                            .filter(x => { let g = getGroupData(x.fecha, mesSeleccionado); return g.idGrupo === idGrupo && g.numSemana === grpData.numSemana; })
-                            .reduce((acc, x) => acc + x.precio, 0);
-                        filasHtml += `
-                            <tr style="background-color: #f4f6f8; page-break-after: avoid;">
-                                <td colspan="3" style="padding: 8px 15px 8px 30px; color: #6c757d; font-weight: bold; font-size: 12px; border-bottom: 1px solid #dee2e6;">Semana 0${grpData.numSemana}</td>
-                                <td style="padding: 8px 15px; color: #6c757d; font-weight: bold; font-size: 12px; text-align: right; border-bottom: 1px solid #dee2e6;">Subtotal: S/ ${subtotalSemana.toFixed(2)}</td>
-                            </tr>
-                        `;
-                    }
-                }
-
-                filasHtml += `
-                    <tr style="background-color: ${bgFila}; page-break-inside: avoid;">
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #dee2e6; color: #000001; font-weight: bold; text-align: left; width: 10%; ${tachado}">${diasCortos[fechaDisplay.getDay()]}</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #dee2e6; color: #495057; text-align: left; width: 15%; ${tachado}">${d}/${m}/${y}</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #dee2e6; color: #212528; text-align: left; width: 55%; font-size: 14px; ${tachado}">${r.productoNombre}</td>
-                        <td style="padding: 12px 15px; border-bottom: 1px solid #dee2e6; color: #212528; width: 20%;">
-                            <div style="display: flex; justify-content: space-between; width: 85px; margin-left: auto; font-weight: bold; font-size: 15px; ${tachado}">
-                                <span>S/</span>
-                                <span>${r.precio.toFixed(2)}</span>
+            const { value: rango, isConfirmed } = await Swal.fire({
+                title: '<div class="d-flex align-items-center justify-content-center gap-2"><span class="badge bg-danger bg-opacity-10 text-danger p-2 rounded-3"><i class="bi bi-files fs-4"></i></span><span class="fw-bold fs-4">Unir Semanas en 1 PDF</span></div>',
+                html: `
+                    <p class="text-muted small mb-3 px-2">
+                        Combina varias semanas o el cierre de fin de mes en <b>un solo PDF</b> con el mismo encabezado y montos sumados.
+                    </p>
+                    <div class="p-3 rounded-4 border text-start mx-auto" style="background-color: var(--bs-tertiary-bg); max-width: 440px;">
+                        <div class="row g-2">
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small fw-bold text-body-emphasis mb-1">
+                                    <i class="bi bi-calendar-event text-primary me-1"></i>Desde
+                                </label>
+                                <input id="swal-rango-desde" type="date" class="form-control fw-semibold shadow-sm" value="${fechaMin}">
                             </div>
-                        </td>
-                    </tr>
-                `;
-
-                let esUltimoDelGrupo = false;
-                if (index === consumosExportar.length - 1) {
-                    esUltimoDelGrupo = true;
-                } else {
-                    let nD = getGroupData(consumosExportar[index + 1].fecha, mesSeleccionado);
-                    if (nD.idGrupo !== idGrupo) esUltimoDelGrupo = true;
-                }
-
-                if (esUltimoDelGrupo) {
-                    let itemsGrupo = consumosExportar.filter(x => getGroupData(x.fecha, mesSeleccionado).idGrupo === idGrupo);
-                    let totalSemanaPDF = 0;
-                    itemsGrupo.forEach(x => { totalSemanaPDF += x.precio; });
-
-                    filasHtml += `
-                        <tr style="background-color: #fdf2f2; page-break-inside: avoid;">
-                            <td colspan="3" style="padding: 10px 15px; text-align: right; font-size: 13px; color: #dc3545; font-weight: bold; border-bottom: 2px solid #dee2e6;">Total consumido en el periodo:</td>
-                            <td style="padding: 10px 15px; border-bottom: 2px solid #dee2e6; color: #dc3545; font-weight: bold;">
-                                <div style="display: flex; justify-content: space-between; width: 85px; margin-left: auto;">
-                                    <span>S/</span><span>${totalSemanaPDF.toFixed(2)}</span>
-                                </div>
-                            </td>
-                        </tr>
-                    `;
-                }
-            });
-
-            let reciboPDF = document.createElement("div");
-            reciboPDF.innerHTML = `
-                <div style="width: 1120px; padding: 20px 40px; box-sizing: border-box; font-family: Arial, sans-serif; background-color: #fffffe; color: #000001;">
-                    <div style="text-align: center; border-bottom: 3px solid #0d6efd; padding-bottom: 10px; margin-bottom: 15px;">
-                        <div style="color: #0d6efd; margin: 0; font-size: 32px; font-weight: 900;">Quiosco</div>
-                        <div style="color: #6c757d; margin: 5px 0 0 0; font-size: 14px; text-transform: uppercase; font-weight: bold;">REPORTE DE CONSUMO - ${tituloPeriodo}</div>
-                    </div>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px; background-color: #f8f9fb; border: 1px solid #dee2e6; color: #212528;">
-                        <tr style="text-align: center;">
-                            <td style="padding: 15px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>CLIENTE:</strong><br>${nombreUsuario}</td>
-                            <td style="padding: 15px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>OCUPACIÓN:</strong><br>${ocupacionTexto}</td>
-                            <td style="padding: 15px 10px; border-right: 1px solid #dee2e6; width: 25%;"><strong>PERIODO:</strong><br>${tituloPeriodo}</td>
-                            <td style="padding: 15px 10px; width: 25%;"><strong>EMISIÓN:</strong><br>${new Date().toLocaleDateString('es-PE')}</td>
-                        </tr>
-                    </table>
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
-                        <thead>
-                            <tr style="background-color: #0d6efd; color: #fffffe;">
-                                <th style="padding: 12px 15px; text-align: left; width: 10%;">Día</th>
-                                <th style="padding: 12px 15px; text-align: left; width: 15%;">Fecha</th>
-                                <th style="padding: 12px 15px; text-align: left; width: 55%;">Detalle de Consumo</th>
-                                <th style="padding: 12px 15px; text-align: right; width: 20%;">Importe</th>
-                            </tr>
-                        </thead>
-                        <tbody>${filasHtml}</tbody>
-                    </table>
-                    <div style="page-break-inside: avoid;">
-                        <table style="width: 100%; border-collapse: collapse;">
-                            <tr>
-                                <td style="width: 48%; padding-right: 15px;">
-                                    <table style="width: 100%; background: #742384; border-radius: 12px; color: #fffffe; border-collapse: collapse; height: 120px;">
-                                        <tr>
-                                            <td style="padding: 20px; vertical-align: middle; text-align: left;">
-                                                <div style="font-size: 20px; font-weight: 900;">YAPE</div>
-                                                <p style="margin: 0; font-size: 14px;">TITULAR: ROSA RO***</p>
-                                            </td>
-                                            <td style="padding: 20px; vertical-align: middle; text-align: right; width: 110px;">
-                                                <table style="background: #fffffe; border-radius: 8px; width: 90px; height: 90px; border-collapse: collapse; margin-left: auto;">
-                                                    <tr>
-                                                        <td style="text-align: center; vertical-align: middle; padding: 0;">
-                                                            <img src="yape.png" style="width: 75px; height: 75px; display: block; margin: 0 auto;">
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                                <td style="width: 52%; padding-left: 15px;">
-                                    <table style="width: 100%; background-color: #e9ecef; border-radius: 12px; border: 1px solid #dee2e6; border-collapse: collapse; height: 120px;">
-                                        <tr>
-                                            <td style="text-align: center; vertical-align: middle; padding: 20px;">
-                                                <div style="margin: 0 0 5px 0; color: #212528; font-weight: 900; font-size: 18px; letter-spacing: 0.5px; text-transform: uppercase;">${tituloTotal}</div>
-                                                <div style="margin: 0; font-size: 42px; color: #0d6efd; font-weight: 900;">S/ ${sumaTotalPDF_Test.toFixed(2)}</div>
-                                            </td>
-                                        </tr>
-                                    </table>
-                                </td>
-                            </tr>
-                        </table>
-                        <div style="text-align: center; color: #495057; font-size: 15px; margin-top: 25px; font-weight: bold; font-style: italic;">
-                            <p>Se agradece el pronto pago de su cuenta, Tenga un excelente día.</p>
+                            <div class="col-12 col-sm-6">
+                                <label class="form-label small fw-bold text-body-emphasis mb-1">
+                                    <i class="bi bi-calendar-check text-success me-1"></i>Hasta (cierre)
+                                </label>
+                                <input id="swal-rango-hasta" type="date" class="form-control fw-semibold shadow-sm" value="${fechaMax}">
+                            </div>
+                        </div>
+                        <div id="swal-resumen-rango" class="mt-3 pt-2 border-top d-flex justify-content-between align-items-center small text-muted">
+                            <span>Registros en rango: <strong id="swal-cant-rango" class="text-body-emphasis">0</strong></span>
+                            <span>Suma: <strong id="swal-monto-rango" class="text-primary">S/ 0.00</strong></span>
                         </div>
                     </div>
-                </div>
-            `;
+                `,
+                width: 500,
+                showCancelButton: true,
+                confirmButtonText: '<i class="bi bi-file-earmark-pdf-fill me-1"></i> Generar PDF',
+                cancelButtonText: 'Cancelar',
+                customClass: {
+                    popup: 'rounded-4 py-4 px-3',
+                    confirmButton: 'btn btn-danger rounded-pill px-4 py-2 fw-bold border-0 text-white shadow-sm',
+                    cancelButton: 'btn btn-secondary rounded-pill px-4 py-2 fw-bold border-0 text-white'
+                },
+                didOpen: () => {
+                    const inpDesde = document.getElementById("swal-rango-desde");
+                    const inpHasta = document.getElementById("swal-rango-hasta");
+                    const elCant = document.getElementById("swal-cant-rango");
+                    const elMonto = document.getElementById("swal-monto-rango");
 
-            let opcionesPDF = {
-                margin: [5, 0, 10, 0],
-                filename: `${fileNamePersonalizado}.pdf`,
-                image: { type: 'jpeg', quality: 1.0 },
-                html2canvas: { scale: 2, useCORS: true, width: 1120, windowWidth: 1120, x: 0, y: 0, scrollX: 0, scrollY: 0 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            };
+                    const actualizarResumen = () => {
+                        const d1 = inpDesde.value;
+                        const d2 = inpHasta.value;
+                        if (!d1 || !d2 || d1 > d2) {
+                            elCant.textContent = "0";
+                            elMonto.textContent = "S/ 0.00";
+                            return;
+                        }
+                        const matches = ordenados.filter(r => r.fecha >= d1 && r.fecha <= d2);
+                        const suma = matches.reduce((acc, r) => acc + Number(r.precio || 0), 0);
+                        elCant.textContent = String(matches.length);
+                        elMonto.textContent = `S/ ${suma.toFixed(2)}`;
+                    };
 
-            html2pdf().set(opcionesPDF).from(reciboPDF).save().then(() => {
-                btnExportarPDF.innerHTML = '<i class="bi bi-file-earmark-pdf-fill"></i> PDF';
-                btnExportarPDF.disabled = false;
-            }).catch(error => {
-                btnExportarPDF.disabled = false;
+                    inpDesde.addEventListener("change", actualizarResumen);
+                    inpHasta.addEventListener("change", actualizarResumen);
+                    actualizarResumen();
+                },
+                preConfirm: () => {
+                    let d1 = document.getElementById("swal-rango-desde").value;
+                    let d2 = document.getElementById("swal-rango-hasta").value;
+                    if (!d1 || !d2) {
+                        Swal.showValidationMessage("Selecciona ambas fechas");
+                        return false;
+                    }
+                    if (d1 > d2) {
+                        Swal.showValidationMessage("La fecha inicial no puede ser mayor a la final");
+                        return false;
+                    }
+                    return { d1, d2 };
+                }
             });
+
+            if (!isConfirmed || !rango) return;
+
+            let consumosRango = ordenados.filter(r => r.fecha >= rango.d1 && r.fecha <= rango.d2);
+            if (consumosRango.length === 0) {
+                Swal.fire("Sin consumos", "No hay registros dentro de ese rango de fechas.", "info");
+                return;
+            }
+
+            let [y1, m1, d1] = rango.d1.split("-");
+            let [y2, m2, d2] = rango.d2.split("-");
+            let mes1 = MESES_CORTOS[parseInt(m1, 10) - 1] || m1;
+            let mes2 = MESES_CORTOS[parseInt(m2, 10) - 1] || m2;
+
+            let tituloRango = `DEL ${d1}/${m1}/${y1} AL ${d2}/${m2}/${y2}`;
+            let rangoCorto = m1 === m2
+                ? `${parseInt(d1, 10)}-${parseInt(d2, 10)} ${mes1}`
+                : `${parseInt(d1, 10)} ${mes1} - ${parseInt(d2, 10)} ${mes2}`;
+            let nombreArchivoUnido = `Cuenta ${nombreUsuario} (${rangoCorto})`;
+
+            await generarYDescargarPDF(consumosRango, tituloRango, nombreArchivoUnido, "todos", btnExportarMenu || btnExportarPDFUnido);
         });
     }
 
